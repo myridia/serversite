@@ -1,4 +1,4 @@
-<img src="serversite.svg" alt="serversite octopus" width="120">
+<img src="serversite.svg" alt="serversite" width="120">
 
 # serversite
 
