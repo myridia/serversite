@@ -46,22 +46,20 @@ chmod +x serversite-gen_freebsd
 ### Running the Generator
 
 ```bash
-# Run with default config location (./page.json)
+# Run with ./page.json (fails if it is missing; there is no built-in example)
 ./serversite-gen
 
 # Or specify a custom config path
 ./serversite-gen /path/to/custom-page.json
 
-# Or fetch the config from CouchDB (default https://couchdb.tibellus.com):
+# Or fetch the page from CouchDB (no built-in server: -u or COUCHDB_URL is required)
 # -o <couchdb user> reads database userdb-<hex of user>, -d <document> (default page)
-./serversite-gen -o salamander -d page
+./serversite-gen -o salamander -d page -u https://couchdb.example.com
+COUCHDB_URL=https://couchdb.example.com ./serversite-gen -o salamander -d page
 
 # Private database: log in as the -o user
-./serversite-gen -o salamander -d page -p 'secret'
-COUCHDB_PASSWORD='secret' ./serversite-gen -o salamander -d page
-
-# Another CouchDB server
-./serversite-gen -o salamander -d page -u https://cb.example.com
+./serversite-gen -o salamander -d page -u https://couchdb.example.com -p 'secret'
+COUCHDB_URL=https://couchdb.example.com COUCHDB_PASSWORD='secret' ./serversite-gen -o salamander
 ```
 
 This will:

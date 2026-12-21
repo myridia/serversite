@@ -3,61 +3,6 @@ use std::fs;
 use std::path::PathBuf;
 use tera::{Context, Tera};
 
-const COUCHDB_URL: &str = "https://couchdb.tibellus.com";
-
-const DEFAULT_CONFIG: &str = r##"{
-  "header": {
-    "title": "ServerPanel",
-    "tagline": "Infrastructure Management",
-    "description": "Centralized server monitoring and management platform",
-    "nav": [
-      { "label": "Dashboard", "url": "/" },
-      { "label": "Servers", "url": "/servers" },
-      { "label": "Services", "url": "/services" },
-      { "label": "Monitor", "url": "/monitor" }
-    ]
-  },
-  "Websites": [
-    {
-      "name": "GMS",
-      "icon": "&#x1f4e1;",
-      "description": "Server control panel with real-time metrics.",
-      "link": "https://gms.example.net"
-    },
-    {
-      "name": "Mail",
-      "icon": "&#x2709;",
-      "description": "Mail server administration.",
-      "link": "https://mail.example.net"
-    },
-    {
-      "name": "Cloud",
-      "icon": "&#x2601;",
-      "description": "Cloud storage and file sync.",
-      "link": "https://cloud.example.net"
-    },
-    {
-      "name": "GitLab",
-      "icon": "&#x1f5c4;",
-      "description": "Self-hosted Git repository management.",
-      "link": "https://git.example.net"
-    },
-    {
-      "name": "Wiki",
-      "icon": "&#x1f4d6;",
-      "description": "Internal knowledge base.",
-      "link": "https://wiki.example.net"
-    }
-  ],
-  "contact": {
-    "text": "Reach out to our support team anytime.",
-    "email": "support@serverpanel.example"
-  },
-  "footer": {
-    "updated": "2026-07-09"
-  }
-}"##;
-
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
 
@@ -67,8 +12,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .iter()
         .position(|a| a == "-u")
         .and_then(|i| args.get(i + 1))
-        .map(|u| u.trim_end_matches('/').to_string())
-        .unwrap_or_else(|| COUCHDB_URL.to_string());
+        .cloned()
+        .or_else(|| env::var("COUCHDB_URL").ok())
+        .map(|u| u.trim().trim_end_matches('/').to_string())
+        .filter(|u| !u.is_empty());
     let password = args
         .iter()
         .position(|a| a == "-p")
@@ -78,6 +25,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .filter(|p| !p.is_empty());
 
     let config_path = if let Some(user) = online_user {
+        let couchdb_url = couchdb_url.ok_or(
+            "no CouchDB server: pass -u <url> or set COUCHDB_URL (e.g. https://couchdb.example.com)",
+        )?;
         let hex: String = user.bytes().map(|b| format!("{:02x}", b)).collect();
         let db = format!("userdb-{}", hex);
         let default_doc = "page".to_string();
@@ -108,8 +58,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 path
             }
             Err(e) => {
-                println!("Online fetch failed ({}), using default config", e);
-                PathBuf::from("page.json")
+                return Err(format!("fetching {} failed: {}", url, e).into());
             }
         }
     } else {
@@ -119,18 +68,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .unwrap_or_else(|| PathBuf::from("page.json"))
     };
 
-    let (cfg, source) = match fs::read_to_string(&config_path) {
-        Ok(raw) => {
-            let val: serde_json::Value = serde_json::from_str(&raw)?;
-            (val, config_path.display().to_string())
-        }
-        Err(_) => {
-            let val: serde_json::Value = serde_json::from_str(DEFAULT_CONFIG)?;
-            fs::write(&config_path, DEFAULT_CONFIG)?;
-            println!("Created default config: {}", config_path.display());
-            (val, "built-in default".to_string())
-        }
-    };
+    let raw = fs::read_to_string(&config_path).map_err(|e| {
+        format!(
+            "no page file {} ({}): pass -o <user> with -u <url> or COUCHDB_URL, or give a page.json path",
+            config_path.display(),
+            e
+        )
+    })?;
+    let cfg: serde_json::Value = serde_json::from_str(&raw)
+        .map_err(|e| format!("{} is not valid JSON: {}", config_path.display(), e))?;
+    let source = config_path.display().to_string();
 
     let mut tera = Tera::default();
     tera.add_raw_template(
