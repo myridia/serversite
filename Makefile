@@ -6,6 +6,6 @@ release:
 	git pull;\
 	cargo build --release
 test:
-	target/release/serversite-gen -o salamander
+	COUCHDB_URL=https://couchdb.tibellus.com target/release/serversite-gen -o salamander -d page
 
 default: dev
