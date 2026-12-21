@@ -151,7 +151,8 @@
       outline-offset: 2px;
     }
 
-    html { scroll-behavior: auto; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
     main.container { padding-top: 1rem; outline: none; }
 
@@ -236,9 +237,7 @@
 
     <nav class="main-nav" aria-label="Primary">
       <ul>
-        {% if cfg.header.nav %}{% for link in cfg.header.nav %}
-        <li><a href="{{ link.url | escape }}">{{ link.label | escape }}</a></li>
-        {% endfor %}{% endif %}
+        {{ self::nav_links(sections=sections, cfg=cfg) }}
       </ul>
     </nav>
 
@@ -278,9 +277,7 @@
 
     <nav class="offcanvas__nav" aria-label="Mobile primary">
       <ul>
-        {% if cfg.header.nav %}{% for link in cfg.header.nav %}
-        <li><a href="{{ link.url | escape }}">{{ link.label | escape }}</a></li>
-        {% endfor %}{% endif %}
+        {{ self::nav_links(sections=sections, cfg=cfg) }}
       </ul>
     </nav>
   </div>
@@ -290,9 +287,21 @@
 
 <main class="container" id="main">
 
-{% macro section(key, val) %}
+{% macro nav_links(sections, cfg) %}
+{% for sec in sections %}
+        <li><a href="#{{ sec.id | escape }}">{{ sec.key | escape }}</a></li>
+{% endfor %}
+{% if cfg.contact %}
+        <li><a href="#contact">Contact</a></li>
+{% endif %}
+{% if cfg.header.nav %}{% for link in cfg.header.nav %}{% if link.url and not link.url is starting_with("#") %}
+        <li><a href="{{ link.url | escape }}">{{ link.label | default(value=link.url) | escape }}</a></li>
+{% endif %}{% endfor %}{% endif %}
+{% endmacro nav_links %}
+
+{% macro section(key, id, val) %}
 {% if val is object and val.host %}
-{% set sid = key | lower | replace(from=" ", to="-") %}
+{% set sid = id %}
 <section id="{{ sid }}" aria-labelledby="h-{{ sid }}">
   <hgroup>
     <h2 id="h-{{ sid }}">{{ key | default(value="Section") | escape }}</h2>
@@ -306,9 +315,9 @@
   </article>
 </section>
 {% elif val is object and (key == "Company" or key == "company") %}
-<section id="company" aria-labelledby="h-company">
+<section id="{{ id | escape }}" aria-labelledby="h-{{ id | escape }}">
   <hgroup>
-    <h2 id="h-company">Company</h2>
+    <h2 id="h-{{ id | escape }}">{{ key | escape }}</h2>
   </hgroup>
   <article>
     {% if val.name %}<h3>{{ val.name | escape }}</h3>{% endif %}
@@ -321,7 +330,7 @@
   </article>
 </section>
 {% elif val is object %}
-{% set sid = key | lower | replace(from=" ", to="-") %}
+{% set sid = id %}
 <section id="{{ sid }}" aria-labelledby="h-{{ sid }}">
   <hgroup>
     <h2 id="h-{{ sid }}">{{ key | default(value="Section") | escape }}</h2>
@@ -338,41 +347,33 @@
   </article>
 </section>
 {% else %}
-{% set sid = key | lower | replace(from=" ", to="-") %}
+{% set sid = id %}
 <section id="{{ sid }}" aria-labelledby="h-{{ sid }}">
   <hgroup>
     <h2 id="h-{{ sid }}">{{ key | default(value="Services") | escape }}</h2>
   </hgroup>
   <div class="service-grid">
-  {% for item in val %}
-    <a class="service-card" href="{{ item.link | escape }}" target="_blank" rel="noopener">
+  {% for item in val %}{% if item is object %}
+    <a class="service-card" href="{{ item.link | default(value="#") | escape }}" target="_blank" rel="noopener">
     <article>
       <h3>{% if item.image %}<img src="{{ item.image | escape }}" alt="" aria-hidden="true">{% elif item.icon %}<span class="service-icon" aria-hidden="true">{{ item.icon | safe }}</span>{% endif %} <span class="service-name">{{ item.name | default(value="") | escape }}</span></h3>
       <p>{{ item.description | default(value="") | escape }}</p>
     </article>
     </a>
-  {% endfor %}
+  {% endif %}{% endfor %}
   </div>
 </section>
 {% endif %}
 {% endmacro section %}
 
-{% for key, val in cfg %}
-  {% if key == "header" or key == "contact" or key == "footer" %}
-  {% elif key == "groups" %}
-{% for group in val %}
-{% set gkey = group.id | default(value=group.label | default(value="Services")) %}
-{{ self::section(key=gkey, val=group.items) }}
-{% endfor %}
-  {% else %}
-{{ self::section(key=key, val=val) }}
-  {% endif %}
+{% for sec in sections %}
+{{ self::section(key=sec.key, id=sec.id, val=sec.val) }}
 {% endfor %}
 
 </main>
 
 {% if cfg.contact %}
-<section class="contact-section">
+<section class="contact-section" id="contact">
   <hgroup>
     <h2>Contact</h2>
   </hgroup>

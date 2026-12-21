@@ -69,6 +69,24 @@ This will:
 
 ### Configuration
 
+Every top-level key holding a list or an object becomes a section and a menu entry, except
+`header`, `contact`, `footer` and keys starting with `@` (settings). Sort the sections with
+`@order`; sections not listed follow A-Z:
+
+```json
+"@order": ["Websites", "Servers", "APIs"]
+```
+
+Cards inside a section are sorted A-Z by `name`. To pin some cards first, write the section
+as an object with its own `@order` and the cards in `items`:
+
+```json
+"Websites": {
+  "@order": ["GMS", "Grid"],
+  "items": [ { "name": "Grid", "icon": "&#x1f30d;", "link": "https://...", "description": "..." } ]
+}
+```
+
 Edit `page.json` to customize your site:
 
 ```json

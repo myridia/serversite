@@ -85,8 +85,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         include_str!("../templates/index.html.tera"),
     )?;
 
+    let sections = build_sections(&cfg);
+
     let mut ctx = Context::new();
     ctx.insert("cfg", &cfg);
+    ctx.insert("sections", &sections);
 
     let html = tera.render("index.html.tera", &ctx)?;
     fs::create_dir_all("public")?;
@@ -112,4 +115,81 @@ fn base64_encode(input: &[u8]) -> String {
         out.push(if chunk.len() > 2 { TABLE[n as usize & 63] as char } else { '=' });
     }
     out
+}
+
+const FRAME_KEYS: [&str; 3] = ["header", "contact", "footer"];
+
+fn section_id(key: &str) -> String {
+    key.to_lowercase().replace(' ', "-")
+}
+
+fn order_list(val: &serde_json::Value) -> Vec<String> {
+    val.get("@order")
+        .and_then(|v| v.as_array())
+        .map(|list| list.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+        .unwrap_or_default()
+}
+
+fn apply_order<T>(mut found: Vec<(String, T)>, order: &[String]) -> Vec<(String, T)> {
+    let mut sorted: Vec<(String, T)> = Vec::new();
+    for name in order {
+        if let Some(pos) = found.iter().position(|(key, _)| key == name) {
+            sorted.push(found.remove(pos));
+        }
+    }
+    found.sort_by(|a, b| a.0.to_lowercase().cmp(&b.0.to_lowercase()));
+    sorted.extend(found);
+    sorted
+}
+
+fn sort_cards(items: &[serde_json::Value], order: &[String]) -> serde_json::Value {
+    let named: Vec<(String, serde_json::Value)> = items
+        .iter()
+        .map(|item| {
+            let name = item.get("name").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            (name, item.clone())
+        })
+        .collect();
+    serde_json::Value::Array(apply_order(named, order).into_iter().map(|(_, item)| item).collect())
+}
+
+fn section_value(val: &serde_json::Value) -> serde_json::Value {
+    if let Some(items) = val.as_array() {
+        return sort_cards(items, &[]);
+    }
+    if let Some(items) = val.get("items").and_then(|v| v.as_array()) {
+        return sort_cards(items, &order_list(val));
+    }
+    val.clone()
+}
+
+fn build_sections(cfg: &serde_json::Value) -> Vec<serde_json::Value> {
+    let Some(obj) = cfg.as_object() else {
+        return Vec::new();
+    };
+
+    let mut found: Vec<(String, serde_json::Value)> = Vec::new();
+    for (key, val) in obj {
+        if key.starts_with('@') || FRAME_KEYS.contains(&key.as_str()) {
+            continue;
+        }
+        if key == "groups" {
+            for group in val.as_array().into_iter().flatten() {
+                let name = group
+                    .get("id")
+                    .or_else(|| group.get("label"))
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("Services")
+                    .to_string();
+                found.push((name, section_value(group)));
+            }
+        } else if val.is_array() || val.is_object() {
+            found.push((key.clone(), section_value(val)));
+        }
+    }
+
+    apply_order(found, &order_list(cfg))
+        .into_iter()
+        .map(|(key, val)| serde_json::json!({ "key": key, "id": section_id(&key), "val": val }))
+        .collect()
 }

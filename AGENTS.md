@@ -34,7 +34,23 @@ CouchDB mode: `-o <user>` fetches `<server>/userdb-<hex of user>/<doc>`. No serv
 database); with `-p <password>` or env `COUCHDB_PASSWORD` (`-p` wins) it sends Basic auth as
 `<user>` (`base64_encode`, no extra crate). A failed fetch exits with an error (no fallback to
 the built-in example). Keys starting with `_` plus `type` and `template_version` are dropped
-before saving `page.json`; without `-o` it reads `./page.json` (or the path given as first
+before saving `page.json`. Sections are built in Rust (`build_sections`) and passed to the template as `sections`
+(`{key, id, val}`); the menu (desktop and mobile, `nav_links`) and the page body both loop over
+that one list. A section is every top-level key whose value is a list or object, except the
+frame keys `header`, `contact`, `footer` and every key starting with `@` (generator settings;
+`_` keys are refused by CouchDB); `groups` gives one section per group. Cards inside a section are sorted
+A-Z by `name` (case-insensitive) by default (`sort_cards`). A section may instead be an object
+`{"@order": [names...], "items": [cards...]}`: the cards named in its `@order` come first, in
+that order, the rest A-Z (`groups` entries take an `@order` next to their `items` the same
+way). One helper (`apply_order`) does both levels. Text/number/bool keys
+such as `title` are skipped, list entries that are not objects are skipped, a card without
+`link` points to `#`. Order: the names in `@order` (a list of exact key names) first, in that
+order; unknown names are ignored; every section not listed follows A-Z (case-insensitive), so
+the order does not depend on the stored key order (Tibellus re-sorts keys on save). The anchor
+id is the key lowercased with spaces as `-`. After the sections the menu shows `Contact`
+(`#contact`) if `contact` is set, then the `header.nav` entries whose `url` does not start with
+`#`. Scrolling is smooth (`scroll-behavior`, off for reduced motion), `section {
+scroll-margin-top }` keeps headings below the sticky header; without `-o` it reads `./page.json` (or the path given as first
 argument). There is no built-in example any more: no `-o` and no page file, an unreadable
 file or invalid JSON all exit with an error.
 
