@@ -13,7 +13,7 @@
       --transition-speed: 280ms;
     }
 
-    .container { max-width: 100% !important; padding-inline: 2rem; }
+    .container { max-width: 1900px !important; margin-inline: auto; padding-inline: 2rem; }
 
     header.site-header {
       display: flex;
@@ -175,9 +175,9 @@
     .service-grid article { text-align: center; transition: box-shadow .2s, transform .2s; padding: .75rem; height: 100%; }
     .service-grid article:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.15); transform: translateY(-2px); }
     .service-grid article h3 { margin-bottom: .25rem; font-size: 0.95rem; }
-    .service-grid article p { font-size: 0.825rem; margin-bottom: 0; }
-    .service-grid article img { max-height: 2.5em; vertical-align: middle; margin-right: .25rem; }
-    .service-icon { vertical-align: middle; margin-right: .25rem; }
+    .service-grid article p { font-size: 0.825rem; margin-top: .75rem; margin-bottom: 0; }
+    .service-grid article img { max-height: 7.5em; vertical-align: middle; margin-right: .25rem; }
+    .service-icon { font-size: 3em; line-height: 1; vertical-align: middle; margin-right: .25rem; }
     .service-name { vertical-align: middle; }
 
     section > address { font-style: normal; }
@@ -227,6 +227,87 @@
       padding-top: 1.5rem;
       border-top: 1px solid var(--pico-muted-border-color);
     }
+
+
+    header.site-header {
+      background: color-mix(in srgb, var(--pico-background-color) 82%, transparent);
+      backdrop-filter: saturate(160%) blur(12px);
+      -webkit-backdrop-filter: saturate(160%) blur(12px);
+      border-bottom: 1px solid var(--pico-muted-border-color);
+    }
+    [data-theme="light"] header.site-header { background: rgba(255,255,255,.82); }
+    header.site-header .brand { text-decoration: none; font-weight: 700; letter-spacing: -.01em; }
+
+    nav.main-nav { flex: 1; min-width: 0; }
+    nav.main-nav ul { gap: .25rem; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+    nav.main-nav ul::-webkit-scrollbar { display: none; }
+    nav.main-nav li { padding: 0; }
+    nav.main-nav a, .offcanvas__nav a {
+      display: inline-block; white-space: nowrap; padding: .35rem .8rem; margin: 0;
+      border-radius: 999px; font-size: .9rem; color: var(--pico-muted-color); text-decoration: none;
+      transition: background .2s, color .2s;
+    }
+    nav.main-nav a:hover, .offcanvas__nav a:hover {
+      color: var(--pico-primary); background: color-mix(in srgb, var(--pico-primary) 14%, transparent);
+    }
+
+    .hero { text-align: center; padding: 3.5rem 1rem 1.5rem; }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.2rem); line-height: 1.1; margin-bottom: .6rem; letter-spacing: -.02em;
+      background: linear-gradient(100deg, var(--pico-primary), #a78bfa 55%, #f0abfc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero .tagline { font-size: 1.1rem; margin-bottom: .25rem; }
+    .hero .description { color: var(--pico-muted-color); margin: 0; }
+
+    main.container > section { margin-top: 3.25rem; }
+    section > hgroup { margin-bottom: 1.25rem; }
+    section > hgroup h2 { display: flex; align-items: center; gap: .65rem; font-size: 1.4rem; margin: 0; }
+    section > hgroup h2::before {
+      content: ""; width: 4px; height: 1.15em; border-radius: 2px;
+      background: linear-gradient(var(--pico-primary), #a78bfa);
+    }
+    .section-count {
+      font-size: .75rem; font-weight: 600; padding: .15rem .6rem; border-radius: 999px;
+      color: var(--pico-primary); background: color-mix(in srgb, var(--pico-primary) 14%, transparent);
+    }
+
+    .service-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; }
+    .service-grid article {
+      margin: 0; height: 100%; padding: 1.4rem 1rem 1.2rem;
+      display: flex; flex-direction: column; align-items: center;
+      border: 1px solid var(--pico-muted-border-color); border-radius: 16px;
+      background: var(--pico-card-background-color); box-shadow: none;
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .service-card:hover article, .service-card:focus-visible article {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--pico-primary) 55%, transparent);
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+    }
+    .service-card:focus-visible { outline: none; }
+    .service-grid article h3 {
+      display: flex; flex-direction: column; align-items: center; gap: .7rem;
+      font-size: 1rem; font-weight: 600; margin: 0;
+    }
+    .service-icon {
+      display: flex; align-items: center; justify-content: center; margin: 0;
+      width: 4.5rem; height: 4.5rem; font-size: 2.85rem; line-height: 1; border-radius: 18px;
+      background: color-mix(in srgb, var(--pico-primary) 11%, transparent);
+    }
+    .service-grid article img { max-height: 4.5rem; margin: 0; }
+    .service-grid article p {
+      margin: .6rem 0 0; font-size: .825rem; line-height: 1.45; color: var(--pico-muted-color);
+    }
+
+    main.container > section article:not(.service-grid article) { border-radius: 16px; }
+
+    .contact-section {
+      width: calc(100% - 4rem); max-width: calc(1900px - 4rem); margin: 4rem auto 0; padding: 2.5rem 1.5rem; border-radius: 20px;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--pico-primary) 16%, transparent), color-mix(in srgb, #a78bfa 14%, transparent));
+    }
+    .contact-section hgroup h2 { justify-content: center; }
+    .contact-section hgroup h2::before { display: none; }
   </style>
 </head>
 <body>
@@ -286,6 +367,12 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
 <main class="container" id="main">
+
+<div class="hero">
+  <h1>{% if cfg.header.title %}{{ cfg.header.title | escape }}{% else %}Server{% endif %}</h1>
+  {% if cfg.header.tagline %}<p class="tagline">{{ cfg.header.tagline | escape }}</p>{% endif %}
+  {% if cfg.header.description %}<p class="description">{{ cfg.header.description | escape }}</p>{% endif %}
+</div>
 
 {% macro nav_links(sections, cfg) %}
 {% for sec in sections %}
@@ -350,7 +437,7 @@
 {% set sid = id %}
 <section id="{{ sid }}" aria-labelledby="h-{{ sid }}">
   <hgroup>
-    <h2 id="h-{{ sid }}">{{ key | default(value="Services") | escape }}</h2>
+    <h2 id="h-{{ sid }}">{{ key | default(value="Services") | escape }} <span class="section-count">{{ val | length }}</span></h2>
   </hgroup>
   <div class="service-grid">
   {% for item in val %}{% if item is object %}
