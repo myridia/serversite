@@ -1,7 +1,7 @@
 .PHONY: api
 
 dev:
-	cargo watch -x run -w src -w Cargo.toml -w config.json 
+	cargo watch -x run -w src -w Cargo.toml -w page.json 
 release:
 	git pull;\
 	cargo build --release

@@ -17,7 +17,7 @@ A lightweight, configuration-driven static HTML website generator for presenting
 
 `serversite-gen` is a static site generator that:
 
-1. Reads your `config.json` file containing site structure, services, and metadata
+1. Reads your `page.json` file containing site structure, services, and metadata
 2. Uses Tera templating to render an HTML page from your configuration
 3. Generates `public/index.html` - your ready-to-serve static site
 4. Creates a redirect at `index.html` for easy access
@@ -46,14 +46,22 @@ chmod +x serversite-gen_freebsd
 ### Running the Generator
 
 ```bash
-# Run with default config location (./config.json)
+# Run with default config location (./page.json)
 ./serversite-gen
 
 # Or specify a custom config path
-./serversite-gen /path/to/custom-config.json
+./serversite-gen /path/to/custom-page.json
 
-# Or use neriene.com couchdb 
-./serversite-gen -o database -d document 
+# Or fetch the config from CouchDB (default https://couchdb.tibellus.com):
+# -o <couchdb user> reads database userdb-<hex of user>, -d <document> (default page)
+./serversite-gen -o salamander -d page
+
+# Private database: log in as the -o user
+./serversite-gen -o salamander -d page -p 'secret'
+COUCHDB_PASSWORD='secret' ./serversite-gen -o salamander -d page
+
+# Another CouchDB server
+./serversite-gen -o salamander -d page -u https://cb.example.com
 ```
 
 This will:
@@ -63,7 +71,7 @@ This will:
 
 ### Configuration
 
-Edit `config.json` to customize your site:
+Edit `page.json` to customize your site:
 
 ```json
 {
@@ -122,7 +130,7 @@ Requirements:
 ```bash
 # Development (with live reload)
 make dev
-# or: cargo watch -x run -w src -w Cargo.toml -w config.json
+# or: cargo watch -x run -w src -w Cargo.toml -w page.json
 
 # Release build
 make release
@@ -167,7 +175,7 @@ serversite/
 │   └── main.rs           # Generator logic
 ├── templates/
 │   └── index.html.tera   # HTML template
-├── config.json           # Site configuration
+├── page.json           # Site configuration
 ├── Cargo.toml            # Rust dependencies
 ├── Makefile              # Build shortcuts
 ├── public/               # Generated output
