@@ -24,6 +24,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .or_else(|| env::var("COUCHDB_PASSWORD").ok())
         .filter(|p| !p.is_empty());
 
+    let (page_path, search_arg) = plain_args(&args);
+
     let config_path = if let Some(user) = online_user {
         let couchdb_url = couchdb_url.ok_or(
             "no CouchDB server: pass -u <url> or set COUCHDB_URL (e.g. https://couchdb.example.com)",
@@ -62,10 +64,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
     } else {
-        env::args()
-            .nth(1)
-            .map(PathBuf::from)
-            .unwrap_or_else(|| PathBuf::from("page.json"))
+        PathBuf::from(page_path.unwrap_or("page.json"))
     };
 
     let raw = fs::read_to_string(&config_path).map_err(|e| {
@@ -86,10 +85,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     )?;
 
     let sections = build_sections(&cfg);
+    let search = search_arg || cfg.get("@search").and_then(|v| v.as_bool()).unwrap_or(false);
 
     let mut ctx = Context::new();
     ctx.insert("cfg", &cfg);
     ctx.insert("sections", &sections);
+    ctx.insert("search", &search);
 
     let html = tera.render("index.html.tera", &ctx)?;
     fs::create_dir_all("public")?;
@@ -101,6 +102,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     println!("Generated public/index.html from {}", source);
     Ok(())
+}
+
+const VALUE_ARGS: [&str; 4] = ["-o", "-d", "-u", "-p"];
+
+fn plain_args(args: &[String]) -> (Option<&str>, bool) {
+    let mut page_path = None;
+    let mut search = false;
+    let mut rest = args.iter().skip(1).map(String::as_str);
+    while let Some(arg) = rest.next() {
+        if VALUE_ARGS.contains(&arg) {
+            rest.next();
+        } else if arg == "-s" || arg == "--search" {
+            search = true;
+        } else if page_path.is_none() {
+            page_path = Some(arg);
+        }
+    }
+    (page_path, search)
 }
 
 fn base64_encode(input: &[u8]) -> String {

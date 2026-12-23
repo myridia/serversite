@@ -62,6 +62,13 @@ COUCHDB_URL=https://couchdb.example.com ./serversite-gen -o salamander -d page
 COUCHDB_URL=https://couchdb.example.com COUCHDB_PASSWORD='secret' ./serversite-gen -o salamander
 ```
 
+Add a search box to the page with `-s` (or `--search`), in any of the forms above:
+
+```bash
+./serversite-gen -s
+./serversite-gen -o salamander -d page -u https://couchdb.example.com -s
+```
+
 This will:
 - Create a `public/` directory
 - Generate `public/index.html` from your configuration
@@ -85,6 +92,12 @@ as an object with its own `@order` and the cards in `items`:
   "@order": ["GMS", "Grid"],
   "items": [ { "name": "Grid", "icon": "&#x1f30d;", "link": "https://...", "description": "..." } ]
 }
+```
+
+To switch the search box on in the page file instead of using `-s`:
+
+```json
+"@search": true
 ```
 
 Edit `page.json` to customize your site:
@@ -177,6 +190,7 @@ The generated site includes:
 - **Sticky Header** - Navigation stays visible while scrolling
 - **Theme Toggle** - Light/Dark/Auto mode selector (stores preference locally)
 - **Mobile Navigation** - Hamburger menu for small screens
+- **Search** (optional, `-s` or `"@search": true`) - Filters the cards while typing, by name, description, link and section; `/` jumps to the box, Enter opens the first match, Escape clears it. Works in the browser, without a server
 - **Service Grid** - Responsive card layout for your services
 - **Contact Section** - Email link to support team
 - **Dynamic Footer** - Links and metadata organized in columns
