@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>serversite</title>
+<link rel="icon" href="serversite.svg">
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px;color:#1f2933;line-height:1.5}
+header{display:flex;gap:16px;align-items:center}
+code{background:#f1f4f7;border-radius:4px;padding:1px 4px}
+</style>
+</head>
+<body>
+<header><img src="serversite.svg" alt="serversite" width="80"><h1>serversite</h1></header>
+<p>A static site generator that turns one JSON file into a responsive page of servers, services and links. Written in Rust, delivered as a single binary.</p>
+<h2>How it works</h2>
+<ul>
+<li>Reads <code>page.json</code>, or a document from CouchDB</li>
+<li>Builds one section and menu entry per list or object in the file</li>
+<li>Adds a search box if wanted (<code>-s</code> or <code>"@search": true</code>)</li>
+<li>Writes <code>public/index.html</code>, ready for any web server</li>
+</ul>
+<h2>Download</h2>
+<ul>
+<li><a href="https://github.com/myridia/serversite/releases/download/main/serversite-gen">Linux</a></li>
+<li><a href="https://github.com/myridia/serversite/releases/download/main/serversite-gen_freebsd">FreeBSD</a></li>
+</ul>
+<p><a href="https://github.com/myridia/serversite">Source code on GitHub</a></p>
+</body>
+</html>

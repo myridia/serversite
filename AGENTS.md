@@ -54,6 +54,12 @@ scroll-margin-top }` keeps headings below the sticky header; without `-o` it rea
 argument). There is no built-in example any more: no `-o` and no page file, an unreadable
 file or invalid JSON all exit with an error.
 
+Search: `-s` / `--search` or `"@search": true` in the page file (either one switches it on,
+default off). `plain_args` separates the page path from the options, so the path can stand
+anywhere. The template gets `search`; box, CSS and script are only written when it is on. The
+script filters the rendered cards in the browser (no index file, no library), ignores case and
+accents, needs every typed word to match, and hides sections without a match.
+
 ## Structure
 - `src/main.rs` — generator logic
 - `templates/index.html.tera` — HTML template
@@ -61,6 +67,7 @@ file or invalid JSON all exit with an error.
 - `Cargo.toml` — Rust dependencies
 - `Makefile` — build shortcuts
 - `public/` — generated output
+- `pages/public/` — project page (static, written by hand)
 - `assets/` — service icons (PNG)
 - `dockers/` — nginx docker setup
 

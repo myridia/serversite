@@ -308,6 +308,12 @@
     }
     .contact-section hgroup h2 { justify-content: center; }
     .contact-section hgroup h2::before { display: none; }
+    {% if search %}
+    [hidden] { display: none !important; }
+    .site-search { max-width: 560px; margin: 1.5rem auto 0; scroll-margin-top: 6rem; }
+    .site-search input { margin: 0; border-radius: 999px; }
+    .site-search p { min-height: 1.5em; margin: .5rem 0 0; font-size: .875rem; color: var(--pico-muted-color); }
+    {% endif %}
   </style>
 </head>
 <body>
@@ -372,6 +378,12 @@
   <h1>{% if cfg.header.title %}{{ cfg.header.title | escape }}{% else %}Server{% endif %}</h1>
   {% if cfg.header.tagline %}<p class="tagline">{{ cfg.header.tagline | escape }}</p>{% endif %}
   {% if cfg.header.description %}<p class="description">{{ cfg.header.description | escape }}</p>{% endif %}
+  {% if search %}
+  <div class="site-search" id="site-search" role="search" hidden>
+    <input type="search" id="search-input" placeholder="Search ( / )" aria-label="Search this page" autocomplete="off" spellcheck="false">
+    <p id="search-status" role="status"></p>
+  </div>
+  {% endif %}
 </div>
 
 {% macro nav_links(sections, cfg) %}
@@ -507,6 +519,83 @@
     if (t) document.documentElement.setAttribute('data-theme', t);
   })();
 </script>
+{% if search %}
+<script>
+  (function() {
+    var box = document.getElementById('site-search');
+    var input = document.getElementById('search-input');
+    var status = document.getElementById('search-status');
+
+    function plain(text) {
+      return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    var sections = Array.from(document.querySelectorAll('#main > section')).map(function(el) {
+      var heading = el.querySelector('h2');
+      var count = el.querySelector('.section-count');
+      var title = heading ? heading.firstChild.textContent : '';
+      var cards = Array.from(el.querySelectorAll('.service-card')).map(function(card) {
+        var link = card.getAttribute('href').replace(/^[a-z]+:\/\//i, '');
+        var name = card.querySelector('.service-name').textContent;
+        var description = card.querySelector('p').textContent;
+        return { el: card, text: plain([title, name, description, link].join(' ')) };
+      });
+      return { el: el, count: count, total: cards.length, cards: cards, text: plain(el.textContent) };
+    });
+
+    function matches(text, words) {
+      return words.every(function(word) { return text.indexOf(word) !== -1; });
+    }
+
+    function filter() {
+      var words = plain(input.value).split(/\s+/).filter(Boolean);
+      var found = 0;
+      sections.forEach(function(section) {
+        var shown = 0;
+        section.cards.forEach(function(card) {
+          var match = matches(card.text, words);
+          card.el.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (!section.count) shown = matches(section.text, words) ? 1 : 0;
+        if (section.count) section.count.textContent = words.length ? shown : section.total;
+        section.el.hidden = words.length > 0 && shown === 0;
+        found += shown;
+      });
+      status.textContent = !words.length ? '' : found === 0 ? 'Nothing found' : found + ' found';
+    }
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', function(event) {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        input.value = '';
+        filter();
+      } else if (event.key === 'Enter' && input.value.trim()) {
+        var first = document.querySelector('#main .service-card:not([hidden])');
+        if (first) first.click();
+      }
+    });
+    document.addEventListener('keydown', function(event) {
+      if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    });
+    document.addEventListener('click', function(event) {
+      var link = event.target.closest('a[href^="#"]');
+      if (!link || !link.closest('.main-nav, .offcanvas__nav') || !input.value) return;
+      input.value = '';
+      filter();
+    });
+
+    box.hidden = false;
+    filter();
+  })();
+</script>
+{% endif %}
 
 </body>
 </html>
